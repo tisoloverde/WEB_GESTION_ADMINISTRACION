@@ -1,0 +1,347 @@
+﻿@model IEnumerable<Object>
+@{ List<GestionAdministracionWeb.Models.Gen_Centro_Costo> lstCentroCosto = Model.ToList()[0] as List<GestionAdministracionWeb.Models.Gen_Centro_Costo>;
+    List<GestionAdministracionWeb.Models.Gen_Empresa> lstEmpresa = Model.ToList()[1] as List<GestionAdministracionWeb.Models.Gen_Empresa>;
+    List<GestionAdministracionWeb.Models.Gen_Cliente> lstCliente = Model.ToList()[2] as List<GestionAdministracionWeb.Models.Gen_Cliente>;
+    GestionAdministracionWeb.Models.Gen_Centro_Costo centroCostoEdit = Model.ToArray()[3] as GestionAdministracionWeb.Models.Gen_Centro_Costo;
+    GestionAdministracionWeb.Models.Gen_Centro_Costo centroCostoNew = Model.ToArray()[4] as GestionAdministracionWeb.Models.Gen_Centro_Costo;
+    string classAlerta = string.Empty;
+
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+@{ Html.EnableClientValidation(true);
+    Html.EnableUnobtrusiveJavaScript(true); }
+
+
+
+<script>
+
+    $(document).ready(function (e) {
+        $('#editarCentroCosto').on('show.bs.modal', function (e) {
+            var id = $(e.relatedTarget).data().id;
+
+            var modal = @Html.Raw(Json.Encode(lstCentroCosto));
+
+            for (var i in modal) {
+                if (id == modal[i].Gencencos_Id) {
+                    $(e.currentTarget).find('#centroCostoEdit_Gencencos_Id').val(modal[i].Gencencos_Id);
+                    $(e.currentTarget).find('#centroCostoEdit_Gencencos_Codigo').val(modal[i].Gencencos_Codigo);
+                    $(e.currentTarget).find('#centroCostoEdit_Gencencos_Descripcion').val(modal[i].Gencencos_Descripcion);
+
+                    var fecha = modal[i].Gencencos_Fecha_Inicio_Contrato.substring(modal[i].Gencencos_Fecha_Inicio_Contrato.indexOf('(') + 1, modal[i].Gencencos_Fecha_Inicio_Contrato.lastIndexOf(')'));
+                    var fechaLista = new Date(Number(fecha)).toISOString();
+                    if (fechaLista.substr(0, 10) != "0001-01-01")
+                    $(e.currentTarget).find('#centroCostoEdit_Gencencos_Fecha_Inicio_Contrato').val(fechaLista.substr(0, 10));
+
+                    fecha = modal[i].Gencencos_Fecha_Termino_Contrato.substring(modal[i].Gencencos_Fecha_Termino_Contrato.indexOf('(') + 1, modal[i].Gencencos_Fecha_Termino_Contrato.lastIndexOf(')'));
+                    fechaLista = new Date(Number(fecha)).toISOString();
+                    if (fechaLista.substr(0, 10) != "0001-01-01")
+                        $(e.currentTarget).find('#centroCostoEdit_Gencencos_Fecha_Termino_Contrato').val(fechaLista.substr(0, 10));
+
+                    fecha = modal[i].Gencencos_Fecha_Inicio_Operacion.substring(modal[i].Gencencos_Fecha_Inicio_Operacion.indexOf('(') + 1, modal[i].Gencencos_Fecha_Inicio_Operacion.lastIndexOf(')'));
+                    fechaLista = new Date(Number(fecha)).toISOString();
+                    if (fechaLista.substr(0, 10) != "0001-01-01")
+                        $(e.currentTarget).find('#centroCostoEdit_Gencencos_Fecha_Inicio_Operacion').val(fechaLista.substr(0, 10));
+
+                    fecha = modal[i].Gencencos_Fecha_Termino_Operacion.substring(modal[i].Gencencos_Fecha_Termino_Operacion.indexOf('(') + 1, modal[i].Gencencos_Fecha_Termino_Operacion.lastIndexOf(')'));
+                    fechaLista = new Date(Number(fecha)).toISOString();
+                    if (fechaLista.substr(0, 10) != "0001-01-01")
+                        $(e.currentTarget).find('#centroCostoEdit_Gencencos_Fecha_Termino_Operacion').val(fechaLista.substr(0, 10));
+
+                    $(e.currentTarget).find('#centroCostoEdit_Gencencos_Dotacion').val(modal[i].Gencencos_Dotacion);
+                    $("#centroCostoEdit_Genemp_Id").val(modal[i].Genemp_Id);
+                    $("#centroCostoEdit_Gencli_Id").val(modal[i].Gencli_Id);
+                    if (modal[i].Gencencos_Estado == "S")
+                        $("#HabilitadoEditS").prop("checked", true);
+                    else
+                        $("#HabilitadoEditN").prop("checked", true);
+
+                }
+            };
+        });
+
+        $('#tablaCentrosCosto').DataTable(
+            {
+                "language": {
+                    "lengthMenu": "Motrar _MENU_ registros por página",
+                    "zeroRecords": "Sin información",
+                    "search": "Buscar:",
+                    "info": "Mostrando _START_ a _END_ de un total de _TOTAL_ Registros",
+                    "infoEmpty": "Sin información disponible",
+                    "infoFiltered": "(filtered from _MAX_ total records)",
+                    "loadingRecords": "Cargando...",
+                    "processing": "Procesando...",
+                    "paginate": {
+                        "first": "Primero",
+                        "last": "Ultimo",
+                        "next": "Siguiente",
+                        "previous": "Anterior"
+                    }
+                }
+            }
+        );
+
+        setTimeout(function () {
+            $(".content").fadeOut(1500);
+        }, 3000);
+
+    });
+
+</script>
+
+@if (TempData["Estado"] != null)
+{
+    if (TempData["Estado"].ToString().Equals("ERROR"))
+    {
+        <script>
+                Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "@TempData["Mensaje"].ToString()",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+                })
+        </script>
+    }
+    else
+    {
+        <script>
+                Swal.fire({
+                icon: "success",
+                title: "Aviso",
+                text: "@TempData["Mensaje"].ToString()",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+                })
+        </script>
+    }
+}
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12 mx-auto">
+                <h4 class="personalizado" style="text-align:left;"><i class="bi bi-box-arrow-right"></i>&nbsp;Centros de Costo</h4>
+            </div>
+            <div class="row mx-auto">
+                <div class="col-md-10 mt-3 mx-auto">
+                    <button class="btn btn-primary float-right" data-toggle="modal"
+                            data-target="">
+                        <i class="bi bi-plus-lg mr-1"></i> Agregar
+                        Centro de Costo
+                    </button>
+                </div>
+            </div>
+            <div class="row mx-auto">
+                <div class="col-10 mx-auto">
+                    <table id="tablaCentrosCosto" class="table table-bordered table-hover">
+                        <thead class="thead-light">
+                            <tr>
+                                <th></th>
+                                <th style="text-align: center;">Código</th>
+                                <th style="text-align: center;">Descripción</th>
+                                <th style="text-align: center;">Estado</th>
+                                <th style="text-align: center;">Empresa</th>
+                                <th style="text-align: center;">Cliente</th>
+                                <th style="text-align: center;">Dotación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var centro in lstCentroCosto)
+                            {
+                                <tr>
+                                    <th>
+                                        <a href="#" id="edita" data-nombre="@centro.Gencencos_Id" data-id="@centro.Gencencos_Id" data-toggle="modal" data-target="#editarCentroCosto">
+                                            <button type="button" class="btn btn-success bi bi-pencil-fill rounded-circle btn-sm" title="Editar Centro de Costo" style="width: 30px; height: 30px; padding: 0;">
+                                            </button>
+                                        </a>
+                                    </th>
+                                    <td style="text-align: center; white-space: nowrap;">@centro.Gencencos_Codigo</td>
+                                    <td style="text-align: left;">@centro.Gencencos_Descripcion</td>
+                                    @if (centro.Gencencos_Estado.Equals("S"))
+                                    {
+                                        <td style="text-align: center;"><i class="bi bi-circle-fill text-success"></i> Habilitado</td>
+                                    }
+                                    else
+                                    {
+                                        <td style="text-align: center;"><i class="bi bi-circle-fill text-warning"></i> Deshabilitado</td>
+                                    }
+                                    @foreach (var empresa in lstEmpresa)
+                                    {
+                                        if (centro.Genemp_Id.Equals(empresa.Genemp_Id))
+                                        {
+                                            <td style="text-align: center;">@empresa.Genemp_Descripcion</td>
+                                        }
+                                    }
+                                    @foreach (var cliente in lstCliente)
+                                    {
+                                        if (centro.Gencli_Id.Equals(cliente.Gencli_Id))
+                                        {
+                                            <td style="text-align: center;">@cliente.Gencli_Nombre</td>
+                                        }
+                                    }
+                                    <td style="text-align: center;">@centro.Gencencos_Dotacion</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- AGREGAR CENTRO COSTO MODAL -->
+<div class="modal fade" id="agregarCentroCosto" tabindex="-1" role="dialog" aria-hidden="true">
+    @using (Html.BeginForm("IngresaModifica", "CentroCosto", null, FormMethod.Post, null))
+    {
+        <div class="modal-dialog modal-lg col-8 mx-auto" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModal3Label">Agregar Nuevo Centro de Costo</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <form>
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Descripción:</span>
+                                        @Html.TextBoxFor(Model => centroCostoNew.Gencencos_Descripcion, new { @class = "form-control", })
+                                        @Html.ValidationMessageFor(Model => centroCostoNew.Gencencos_Descripcion, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <label class="col-form-label">(*) obligatorio</label>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Agregar Centro de Costo</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+
+<!-- EDITAR CENTRO DE COSTO MODAL -->
+<div class="modal fade" id="editarCentroCosto" tabindex="-1" role="dialog" aria-hidden="true">
+    @using (Html.BeginForm("IngresaModifica", "CentroCosto", null, FormMethod.Post, null))
+    {
+        <div class="modal-dialog modal-lg col-8 mx-auto" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModal3Label">Modificar Centro de Costo</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                @Html.HiddenFor(Model => centroCostoEdit.Gencencos_Id)
+                @Html.HiddenFor(Model => centroCostoEdit.Gencencos_Codigo)
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <form>
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Descripción:</span>
+                                        @Html.TextBoxFor(Model => centroCostoEdit.Gencencos_Descripcion, new { @class = "form-control", })
+                                        @Html.ValidationMessageFor(Model => centroCostoEdit.Gencencos_Descripcion, null, new { @class = "text-danger" })
+                                    </div>
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Fecha Inicio Contrato:</span>
+                                        @Html.TextBoxFor(model => centroCostoEdit.Gencencos_Fecha_Inicio_Contrato, new { @class = "form-control", type = "date" })
+                                        @Html.ValidationMessageFor(Model => centroCostoEdit.Gencencos_Fecha_Inicio_Contrato, null, new { @class = "text-danger" })
+                                    </div>
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Fecha Término Contrato:</span>
+                                        @Html.TextBoxFor(model => centroCostoEdit.Gencencos_Fecha_Termino_Contrato, new { @class = "form-control", type = "date" })
+                                        @Html.ValidationMessageFor(Model => centroCostoEdit.Gencencos_Fecha_Termino_Contrato, null, new { @class = "text-danger" })
+                                    </div>
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Fecha Inicio Operación:</span>
+                                        @Html.TextBoxFor(model => centroCostoEdit.Gencencos_Fecha_Inicio_Operacion, new { @class = "form-control", type = "date" })
+                                        @Html.ValidationMessageFor(Model => centroCostoEdit.Gencencos_Fecha_Inicio_Operacion, null, new { @class = "text-danger" })
+                                    </div>
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Fecha Término Operación:</span>
+                                        @Html.TextBoxFor(model => centroCostoEdit.Gencencos_Fecha_Termino_Operacion, new { @class = "form-control", type = "date" })
+                                        @Html.ValidationMessageFor(Model => centroCostoEdit.Gencencos_Fecha_Termino_Operacion, null, new { @class = "text-danger" })
+                                    </div>
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Dotación:</span>
+                                        @Html.TextBoxFor(Model => centroCostoEdit.Gencencos_Dotacion, new { @class = "form-control", })
+                                        @Html.ValidationMessageFor(Model => centroCostoEdit.Gencencos_Dotacion, null, new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Empresa:</span>
+                                        @Html.DropDownListFor(x => centroCostoEdit.Genemp_Id,
+                                                    new SelectList(lstEmpresa, "Genemp_Id", "Genemp_Descripcion"),
+                                                    "-- Seleccione Empresa --", new { @class = "form-control" }
+                                                )
+                                        @Html.ValidationMessageFor(x => centroCostoEdit.Genemp_Id, null, new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Cliente:</span>
+                                        @Html.DropDownListFor(x => centroCostoEdit.Gencli_Id,
+                                                    new SelectList(lstCliente, "Gencli_Id", "Gencli_Nombre"),
+                                                    "-- Seleccione Cliente --", new { @class = "form-control" }
+                                                )
+                                        @Html.ValidationMessageFor(x => centroCostoEdit.Gencli_Id, null, new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Observacion:</span>
+                                        @Html.TextBoxFor(Model => centroCostoEdit.Gencencos_Observacion, new { @class = "form-control", })
+                                        @Html.ValidationMessageFor(Model => centroCostoEdit.Gencencos_Observacion, null, new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Vigente:</span>
+                                        <div class="form-control">
+                                            @Html.RadioButtonFor(Model => centroCostoEdit.Gencencos_Estado, "S", new { id = "HabilitadoEditS" })
+                                        </div>
+
+                                        <span class="input-group-text">No Vigente:</span>
+                                        <div class="form-control">
+                                            @Html.RadioButtonFor(Model => centroCostoEdit.Gencencos_Estado, "N", new { id = "HabilitadoEditN" })
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <label class="col-form-label">(*) obligatorio</label>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Modificar</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+

@@ -1,0 +1,251 @@
+﻿@model IEnumerable<Object>
+@{
+    List<GestionAdministracionWeb.Models.Account_Sistema> lstSistema = Model.ToList()[0] as List<GestionAdministracionWeb.Models.Account_Sistema>;
+    List<GestionAdministracionWeb.Models.Account_Perfil> lstPerfil = Model.ToList()[1] as List<GestionAdministracionWeb.Models.Account_Perfil>;
+    GestionAdministracionWeb.Models.Account_Sistema sistema = Model.ToArray()[2] as GestionAdministracionWeb.Models.Account_Sistema;
+    GestionAdministracionWeb.Models.Account_Perfil perfil = Model.ToArray()[3] as GestionAdministracionWeb.Models.Account_Perfil;
+    List<GestionAdministracionWeb.Models.Account_Menu_Opcion> lstMenusDisponibles = Model.ToList()[4] as List<GestionAdministracionWeb.Models.Account_Menu_Opcion>;
+    List<GestionAdministracionWeb.Models.Account_Menu_Opcion> lstMenusAsignados = Model.ToList()[5] as List<GestionAdministracionWeb.Models.Account_Menu_Opcion>;
+
+
+    string classAlerta = string.Empty;
+
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+@{ Html.EnableClientValidation(true);
+    Html.EnableUnobtrusiveJavaScript(true); }
+
+<script>
+
+    $(document).ready(function (e) {
+
+        setTimeout(function () {
+            $(".content").fadeOut(1500);
+        }, 3000);
+
+    });
+
+</script>
+
+@if (TempData["Estado"] != null)
+{
+    if (TempData["Estado"].ToString().Equals("ERROR"))
+    {
+        <script>
+                Swal.fire({
+                icon: "error",
+                title: "Error",
+                html: "@TempData["Mensaje"].ToString()",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+                })
+        </script>
+    }
+    else
+    {
+        <script>
+                Swal.fire({
+                icon: "success",
+                title: "Aviso",
+                html: "@TempData["Mensaje"].ToString()",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+                })
+        </script>
+    }
+}
+
+<div class="card shadow">
+    <div class="card-body">
+        @using (Html.BeginForm("Cargar", "Acceso", null, FormMethod.Post, null))
+        {
+            <div class="row mx-auto">
+                <div class="col-md-12 mx-auto">
+                    <h4 class="personalizado" style="text-align:left;"><i class="bi bi-box-arrow-right"></i>&nbsp;Accesos por Sistema y Perfil</h4>
+                </div>
+            </div>
+            <div class="row mx-auto">
+                <div class="col-md-10 mt-3 mx-auto">
+                    <div class="row">
+                        <div class="col-md-4 mt-3 auto">
+                            @Html.DropDownListFor(x => sistema.Accsis_Id,
+                             new SelectList(lstSistema, "Accsis_Id", "Accsis_Descripcion"),
+                             "-- Selecciona Sistema --", new { @class = "form-control", id = "sistemaDropdown", data_placeholder = "Selecciona Sistema" })
+                        </div>
+                        <div class="col-md-4 mt-3 auto">
+                            @Html.DropDownListFor(x => perfil.Accper_Id,
+                                             new SelectList(Enumerable.Empty<SelectListItem>(), "Accper_Id", "Accper_Descripcion"),
+                                             "-- Seleccione Perfil --",
+                                             new { @class = "form-control", id = "perfilDropdown" })
+                            @Html.ValidationMessageFor(x => perfil.Accper_Id, null, new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-2 mt-3 auto">
+                            <input type="submit" class="btn btn-primary float-left px-4" value="Buscar">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mx-auto">
+                <div class="col-md-10 mt-3 mx-auto">
+
+                    <div class="row">
+                        <div class="col-5 mt-3">
+                            Menús Disponibles
+                            <table id="tablaMenusDisponibles" class="table table-bordered text-dark table-hover">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Menú</th>
+                                        <th style="text-align: center;">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var menuDisponible in lstMenusDisponibles)
+                                    {
+                                        <tr>
+                                            @if (menuDisponible.Accmenopc_Menu_Padre > 0)
+                                            {
+                                                <th class="text-left">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@menuDisponible.Accmenopc_Titulo</th>
+                                                <td class="text-center">
+                                                    <a title="Agregar Menú" href="@Url.Action("AsociarMenuPerfil", "Acceso", routeValues: new { perfilId = perfil.Accper_Id, sistemaId = sistema.Accsis_Id, opcionMenuId = menuDisponible.Accmenopc_Id } )">
+                                                        <button type="button" class="btn btn-primary rounded-circle btn-sm" title="Agregar Menú" style="width: 30px; height: 30px; padding: 0;">
+                                                            +
+                                                        </button>
+                                                    </a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <th class="text-left">@menuDisponible.Accmenopc_Titulo</th>
+                                                <td class="text-center">
+                                                </td>
+                                            }
+
+                                        </tr>
+
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="col-5 mt-3">
+                            Menús Asignados
+                            <table id="tablaMenusAsignados" class="table table-bordered text-dark table-hover">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Menú</th>
+                                        <th style="text-align: center;">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var menuAsignados in lstMenusAsignados)
+                                    {
+                                        <tr>
+                                            @if (menuAsignados.Accmenopc_Menu_Padre > 0)
+                                            {
+                                                <th class="text-left">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@menuAsignados.Accmenopc_Titulo</th>
+                                                <td class="text-center">
+                                                    <a title="Eliminar Menú" href="@Url.Action("EliminaMenuPerfil", "Acceso", routeValues: new { perfilId = perfil.Accper_Id, sistemaId = sistema.Accsis_Id, opcionMenuId = menuAsignados.Accmenopc_Id } )">
+                                                        <button type="button" class="btn btn-danger rounded-circle btn-sm" title="Eliminar Menú" style="width: 30px; height: 30px; padding: 0;">
+                                                            &times;
+                                                        </button>
+                                                    </a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <th class="text-left">@menuAsignados.Accmenopc_Titulo</th>
+                                                <td class="text-center">
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        }
+    </div>
+</div>
+
+<script>
+    var perfilesList = @Html.Raw(Json.Encode(lstPerfil));
+    $(document).ready(function () {
+
+        var sistema = @Html.Raw(Json.Encode(sistema));
+        var perfil = @Html.Raw(Json.Encode(perfil));
+        var perfilesList = @Html.Raw(Json.Encode(lstPerfil));
+
+        const selectSistema = document.getElementById("sistemaDropdown"); // Selecciona el elemento <select>
+        selectSistema.value = sistema.Accsis_Id; // Establece la opción con el valor "opcion2" como seleccionada
+
+        // Limpiar el dropdown de perfiles
+        $('#perfilDropdown').empty();
+        $('#perfilDropdown').append($('<option>').val('').text('-- Seleccione Perfil --')); // Opción por defecto
+
+        // Filtrar los perfiles que pertenecen al sistema seleccionado
+        var filteredPerfiles = perfilesList.filter(function (item) {
+            return item.Accsis_Id == sistema.Accsis_Id; // Comparar con la familia seleccionada
+        });
+
+        // Llenar el dropdown con las sub-familias filtradas
+        $.each(filteredPerfiles, function (index, item) {
+            if (item.Accper_Id === perfil.Accper_Id)
+                $('#perfilDropdown').append($('<option selected>').val(item.Accper_Id).text(item.Accper_Descripcion));
+            else
+                $('#perfilDropdown').append($('<option>').val(item.Accper_Id).text(item.Accper_Descripcion));
+        });
+
+
+
+        // Cuando se seleccione un sistema para cargar perfiles asociados
+        $('#sistemaDropdown').change(function () {
+
+            const tbodyDisponibles = document.querySelector("#tablaMenusDisponibles tbody"); // Selecciona el tbody
+            const tbodyAsignados = document.querySelector("#tablaMenusAsignados tbody"); // Selecciona el tbody
+
+            tbodyDisponibles.innerHTML = ""; // Limpia todo el contenido del tbody de menus disponibles
+            tbodyAsignados.innerHTML = ""; // Limpia todo el contenido del tbody de menus asignados
+
+            var sistemaId = $(this).val(); // Obtener el ID del sistema seleccionado
+
+            // Limpiar el dropdown de perfiles
+            $('#perfilDropdown').empty();
+            $('#perfilDropdown').append($('<option>').val('').text('-- Seleccione Perfil --')); // Opción por defecto
+
+            // Si hay una sistema seleccionado
+            if (sistemaId) {
+                // Filtrar los perfiles que pertenecen al sistema seleccionado
+                var filteredPerfiles = perfilesList.filter(function (item) {
+                    return item.Accsis_Id == sistemaId; // Comparar con la familia seleccionada
+                });
+
+                // Llenar el dropdown con las sub-familias filtradas
+                $.each(filteredPerfiles, function (index, item) {
+                    $('#perfilDropdown').append($('<option>').val(item.Accper_Id).text(item.Accper_Descripcion));
+                });
+            }
+        });
+
+
+        $('#perfilDropdown').change(function () {
+
+            const tbodyDisponibles = document.querySelector("#tablaMenusDisponibles tbody"); // Selecciona el tbody
+            const tbodyAsignados = document.querySelector("#tablaMenusAsignados tbody"); // Selecciona el tbody
+
+            tbodyDisponibles.innerHTML = ""; // Limpia todo el contenido del tbody de menus disponibles
+            tbodyAsignados.innerHTML = ""; // Limpia todo el contenido del tbody de menus asignados
+
+
+        });
+
+
+
+
+    });
+</script>

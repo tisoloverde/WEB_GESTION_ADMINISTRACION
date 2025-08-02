@@ -1,0 +1,344 @@
+﻿@model IEnumerable<Object>
+@{
+    GestionAdministracionWeb.Models.Account_Usuario usuario = Model.ToList()[0] as GestionAdministracionWeb.Models.Account_Usuario;
+    List<GestionAdministracionWeb.Models.Account_Sistema_Perfil> lstSistemasAsociados = Model.ToList()[1] as List<GestionAdministracionWeb.Models.Account_Sistema_Perfil>;
+    List<GestionAdministracionWeb.Models.Account_Sistema> lstSistemasNoAsociados = Model.ToList()[2] as List<GestionAdministracionWeb.Models.Account_Sistema>;
+    List<GestionAdministracionWeb.Models.Account_Perfil> lstPerfiles = Model.ToList()[3] as List<GestionAdministracionWeb.Models.Account_Perfil>;
+    List<GestionAdministracionWeb.Models.Gen_Area> lstAreas = Model.ToList()[4] as List<GestionAdministracionWeb.Models.Gen_Area>;
+    GestionAdministracionWeb.Models.Account_Sistema sistema = Model.ToList()[5] as GestionAdministracionWeb.Models.Account_Sistema;
+    GestionAdministracionWeb.Models.Account_Perfil perfil = Model.ToList()[6] as GestionAdministracionWeb.Models.Account_Perfil;
+
+    string classAlerta = string.Empty;
+
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+@{ Html.EnableClientValidation(true);
+    Html.EnableUnobtrusiveJavaScript(true); }
+
+<script>
+
+    $(document).ready(function (e) {
+
+        setTimeout(function () {
+            $(".content").fadeOut(1500);
+        }, 3000);
+
+    });
+
+</script>
+
+@if (TempData["Estado"] != null)
+{
+    if (TempData["Estado"].ToString().Equals("ERROR"))
+    {
+        <script>
+                Swal.fire({
+                icon: "error",
+                title: "Error",
+                html: "@TempData["Mensaje"].ToString()",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+                })
+        </script>
+    }
+    else
+    {
+        <script>
+                Swal.fire({
+                icon: "success",
+                title: "Aviso",
+                html: "@TempData["Mensaje"].ToString()",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+                })
+        </script>
+    }
+}
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="row mx-auto">
+            <div class="col-md-12 mx-auto">
+                <h4 class="personalizado" style="text-align:left;"><i class="bi bi-box-arrow-right"></i>&nbsp;Accesos por Usuario</h4>
+            </div>
+        </div>
+        <div class="row mx-auto">
+            <div class="col-md-10 mt-3 mx-auto">
+                <div class="row">
+                    <div class="col-md-2">
+                        <label>RUT:</label>
+                    </div>
+                    <div class="col-md-4">
+                        <label>Usuario:</label>
+                    </div>
+                    <div class="col-md-4">
+                        <label>Área:</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-2">
+                        <input type="text" value="@usuario.Accusu_Rut - @usuario.Accusu_Dv" class="form-control" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" value="@usuario.Accusu_Nombre @usuario.Accusu_Apel_Pater  @usuario.Accusu_Apel_Mater" class="form-control" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        @foreach (var area in lstAreas)
+                        {
+                            if (usuario.Genara_Id.Equals(area.Genara_Id))
+                            {
+                                <input type="text" value="@area.Genara_Descripcion" class="form-control" readonly />
+                            }
+                        }
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mt-3 auto">
+                        <label>Email:</label>
+                    </div>
+                    <div class="col-md-4 mt-3 auto">
+                        <label></label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <input type="text" value="@usuario.Accusu_Email" class="form-control" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mx-auto">
+            <div class="col-md-10 mt-3 mx-auto">
+                <div class="row">
+                    <div class="col-10 mt-3">
+                        Accesos asociados al usuario
+                        <table id="tablaAccesosAsociados" class="table table-bordered text-dark table-hover">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th style="text-align: center;">Sistema</th>
+                                    <th style="text-align: center;">Perfil</th>
+                                    <th style="text-align: center;">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var sistemasAsoc in lstSistemasAsociados)
+                                {
+                                    <tr>
+                                        <th class="text-left">@sistemasAsoc.Accsis_Descripcion</th>
+                                        <th class="text-left">@sistemasAsoc.Accper_Descripcion</th>
+                                        <td class="text-center">
+                                            <a href="#" onclick="EliminaPerfilUsuario(@sistemasAsoc.Accper_Id,@usuario.Accusu_Id);">
+                                                <button type="button" class="btn btn-danger rounded-circle btn-sm" title="Eliminar Perfil" style="width: 30px; height: 30px; padding: 0;">
+                                                    &times;
+                                                </button>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- sistemas disponibles para agregar al usuario -->
+        <div class="row mx-auto">
+            <div class="col-md-10 mt-3 mx-auto">
+                <div class="row">
+                    <div class="col-10 mt-3">
+                        Accesos a sistemas disponibles para el usuario
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-10 mt-3 mx-auto">
+                <div class="row">
+                    <div class="col-md-4 mt-3 auto">
+                        @Html.DropDownListFor(x => sistema.Accsis_Id,
+                         new SelectList(lstSistemasNoAsociados, "Accsis_Id", "Accsis_Descripcion"),
+                         "-- Selecciona Sistema --", new { @class = "form-control", id = "sistemaDropdown", data_placeholder = "Selecciona Sistema" })
+                    </div>
+                    <div class="col-md-4 mt-3 auto">
+                        @Html.DropDownListFor(x => perfil.Accper_Id,
+                                         new SelectList(Enumerable.Empty<SelectListItem>(), "Accper_Id", "Accper_Descripcion"),
+                                         "-- Seleccione Perfil --",
+                                         new { @class = "form-control", id = "perfilDropdown" })
+                        @Html.ValidationMessageFor(x => perfil.Accper_Id, null, new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-2 mt-3 auto">
+                        <a href="#" onclick="AgregarPerfilUsuario(@usuario.Accusu_Id);">
+                            <button type="button" class="btn btn-primary">
+                                Agregar
+                            </button>
+                        </a>
+                    </div>
+                </div>
+                <br />
+                <div class="row">
+                    <div class="col-md-10 mt-3 auto">
+                        <a href="#" onclick="VolverListadoUsuarios();">
+                            <button type="button" class="btn btn-secondary">
+                                Volver al listado de usuarios
+                            </button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+<script>
+    var perfilesList = @Html.Raw(Json.Encode(lstPerfiles));
+
+    $(document).ready(function () {
+        // Cuando se seleccione un sistema para cargar perfiles asociados
+        $('#sistemaDropdown').change(function () {
+            var sistemaId = $(this).val(); // Obtener el ID del sistema seleccionado
+
+            // Limpiar el dropdown de perfiles
+            $('#perfilDropdown').empty();
+            $('#perfilDropdown').append($('<option>').val('').text('-- Seleccione Perfil --')); // Opción por defecto
+
+            // Si hay una sistema seleccionado
+            if (sistemaId) {
+                // Filtrar los perfiles que pertenecen al sistema seleccionado
+                var filteredPerfiles = perfilesList.filter(function (item) {
+                    return item.Accsis_Id == sistemaId; // Comparar con la familia seleccionada
+                });
+
+                // Llenar el dropdown con las sub-familias filtradas
+                $.each(filteredPerfiles, function (index, item) {
+                    $('#perfilDropdown').append($('<option>').val(item.Accper_Id).text(item.Accper_Descripcion));
+                });
+            }
+        });
+    });
+
+    function AgregarPerfilUsuario(usuarioId) {
+
+        //Rescatamos el valor del perfil del objeto de seleccion
+        let perfilId = document.getElementById('perfilDropdown').value;
+
+        if (perfilId === "") {
+            Swal.fire({
+                icon: "error",
+                title: "Validación",
+                html: "Debe seleccionar un sistema y perfil para agregar",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+            })
+            return 
+        }
+
+        swal.fire({
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            allowEnterKey: false,
+            title: "Accesos",
+            text: "¿Está seguro de agregar el perfil al usuario?",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonColor: '#e60012',
+            confirmButtonText: 'Aceptar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                $.ajax({
+                    type: 'GET',
+                    url: '@Url.Action("AsociarPerilUsuario", "Acceso")',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    data: { perfilId: perfilId, usuarioId: usuarioId },
+                    success: function (response) {
+                        // Maneja la respuesta exitosa
+                        if (response.data) {
+                            Swal.fire({
+                                title: "Accesos",
+                                text: response.data.Mensaje,
+                                icon: "success",
+                                confirmButtonColor: '#e60012',
+                                confirmButtonText: 'Aceptar'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    const url = `/Acceso/AccesosUsuario?usuarioId=${usuarioId}`;
+                                    window.location.href = url;
+                                }
+                            })
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        // Maneja los errores
+                    }
+                });
+
+            } else {
+
+            }
+        })
+    }
+
+    function EliminaPerfilUsuario(perfilId, usuarioId) {
+
+        swal.fire({
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            allowEnterKey: false,
+            title: "Accesos",
+            text: "¿Está seguro de eliminar el perfil al usuario?",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonColor: '#e60012',
+            confirmButtonText: 'Aceptar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                $.ajax({
+                    type: 'GET',
+                    url: '@Url.Action("EliminaPerfilUsuario", "Acceso")',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    data: { perfilId: perfilId , usuarioId: usuarioId },
+                    success: function (response) {
+                        // Maneja la respuesta exitosa
+                        if (response.data) {
+                            Swal.fire({
+                                title: "Accesos",
+                                text: response.data.Mensaje,
+                                icon: "success",
+                                confirmButtonColor: '#e60012',
+                                confirmButtonText: 'Aceptar'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    const url = `/Acceso/AccesosUsuario?usuarioId=${usuarioId}`;
+                                    window.location.href = url;
+                                }
+                            })
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        // Maneja los errores
+                    }
+                });
+
+            } else {
+
+            }
+        })
+    }
+
+    function VolverListadoUsuarios() {
+        const url = `/usuario`;
+        window.location.href = url;
+    }
+
+</script>

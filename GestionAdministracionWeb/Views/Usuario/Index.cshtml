@@ -1,0 +1,425 @@
+﻿@model IEnumerable<Object>
+@{ List<GestionAdministracionWeb.Models.Account_Usuario> lstUsuario = Model.ToList()[0] as List<GestionAdministracionWeb.Models.Account_Usuario>;
+    GestionAdministracionWeb.Models.Account_Usuario usuarioEdit = Model.ToArray()[1] as GestionAdministracionWeb.Models.Account_Usuario;
+    GestionAdministracionWeb.Models.Account_Usuario usuarioNew = Model.ToArray()[2] as GestionAdministracionWeb.Models.Account_Usuario;
+    List<GestionAdministracionWeb.Models.Account_Perfil> lstPerfil = Model.ToList()[3] as List<GestionAdministracionWeb.Models.Account_Perfil>;
+    List<GestionAdministracionWeb.Models.Gen_Area> lstArea = Model.ToList()[4] as List<GestionAdministracionWeb.Models.Gen_Area>;
+
+    string classAlerta = string.Empty;
+
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+@{ Html.EnableClientValidation(true);
+    Html.EnableUnobtrusiveJavaScript(true); }
+
+
+
+<script>
+
+    $(document).ready(function (e) {
+        $('#editarUsuario').on('show.bs.modal', function (e) {
+            var id = $(e.relatedTarget).data().id;
+
+            var modal = @Html.Raw(Json.Encode(lstUsuario));
+
+            for (var i in modal) {
+                if (id == modal[i].Accusu_Id) {
+                    $(e.currentTarget).find('#usuarioEdit_Accusu_Nombre').val(modal[i].Accusu_Nombre);
+                    $(e.currentTarget).find('#usuarioEdit_Accusu_Apel_Pater').val(modal[i].Accusu_Apel_Pater);
+                    $(e.currentTarget).find('#usuarioEdit_Accusu_Apel_Mater').val(modal[i].Accusu_Apel_Mater);
+                    $(e.currentTarget).find('#usuarioEdit_Rut_Compuesto').val(modal[i].Accusu_Rut + "-" + modal[i].Accusu_Dv);
+                    $(e.currentTarget).find('#usuarioEdit_Accusu_Email').val(modal[i].Accusu_Email);
+                    $(e.currentTarget).find('#usuarioEdit_Accusu_Fono').val(modal[i].Accusu_Fono);
+                    $(e.currentTarget).find('#usuarioEdit_Accusu_Fono_Movil').val(modal[i].Accusu_Fono_Movil);
+                    $(e.currentTarget).find('#usuarioEdit_Accusu_Id').val(modal[i].Accusu_Id);
+                    $(e.currentTarget).find('#usuarioEdit_Accusu_Dv').val(modal[i].Accusu_Dv);
+                    $("#usuarioEdit_Genara_Id").val(modal[i].Genara_Id);
+                    $("#usuarioEdit_Invbod_Id").val(modal[i].Invbod_Id);
+                    if (modal[i].Accusu_Vigencia == "S")
+                        $("#HabilitadoEditS").prop("checked", true);
+                    else
+                        $("#HabilitadoEditN").prop("checked", true);
+
+                }
+            };
+        });
+
+        $('#tablaUsuarios').DataTable(
+                 {
+                     "language": {
+                         "lengthMenu": "Motrar _MENU_ registros por página",
+                         "zeroRecords": "Sin información",
+                         "search": "Buscar:",
+                         "info": "Mostrando _START_ a _END_ de un total de _TOTAL_ Registros",
+                         "infoEmpty": "Sin información disponible",
+                         "infoFiltered": "(filtered from _MAX_ total records)",
+                         "loadingRecords": "Cargando...",
+                         "processing": "Procesando...",
+                         "paginate": {
+                             "first": "Primero",
+                             "last": "Ultimo",
+                             "next": "Siguiente",
+                             "previous": "Anterior"
+                         }
+                     },
+                     layout: {
+                         topStart: {
+                             buttons: ['copy', 'csv', 'excel', 'pdf']
+                         }
+                     }
+                 }
+        );
+
+        setTimeout(function () {
+            $(".content").fadeOut(1500);
+        }, 3000);
+
+    });
+
+</script>
+
+@if (TempData["Estado"] != null)
+{
+    if (TempData["Estado"].ToString().Equals("ERROR"))
+    {
+        <script>
+                Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "@TempData["Mensaje"].ToString()",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+                })
+        </script>
+    }
+    else
+    {
+        <script>
+                Swal.fire({
+                icon: "success",
+                title: "Aviso",
+                text: "@TempData["Mensaje"].ToString()",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+                })
+        </script>
+    }
+}
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12 mx-auto">
+                <h4 class="personalizado" style="text-align:left;"><i class="bi bi-box-arrow-right"></i>&nbsp;Usuarios</h4>
+            </div>
+            <div class="row mx-auto">
+                <div class="col-md-11 mt-3 mx-auto">
+                    <button class="btn btn-primary float-right" data-toggle="modal"
+                            data-target="#agregarUsuario">
+                        <i class="bi bi-plus-lg mr-1"></i> Agregar
+                        usuarios
+                    </button>
+                </div>
+            </div>
+            <div class="row mx-auto">
+                <div class="col-11 mx-auto">
+                    <table id="tablaUsuarios" class="table table-bordered table-hover">
+                        <thead class="thead-light">
+                            <tr>
+                                <th></th>
+                                <th>R.U.T.</th>
+                                <th>Nombre</th>
+                                <th>Correo</th>
+                                <th>Teléfono</th>
+                                <th>Móvil</th>
+                                <th>Área</th>
+                                <th>Estado</th>
+                                <th>Accesos</th>
+                                <th>Centro de Costo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var usu in lstUsuario)
+                            {
+                            <tr>
+                                <th>
+                                    <a href="#" id="edita" data-nombre="@usu.Accusu_Nombre" data-id="@usu.Accusu_Id" data-toggle="modal" data-target="#editarUsuario">
+                                        <!--<img src="~/img/editar.png" />-->
+                                        <button type="button" class="btn btn-success bi bi-pencil-fill rounded-circle btn-sm" title="Editar Usuario" style="width: 30px; height: 30px; padding: 0;">
+                                        </button>
+                                    </a>
+                                    <a href="#" id="sistemaPerfil" data-nombre="@usu.Accusu_Id" data-id="@usu.Accusu_Id" data-toggle="modal" data-target="">
+                                        <!--<img src="~/img/editar.png" />-->
+                                        <button type="button" class="btn btn-warning bi bi-key-fill rounded-circle btn-sm" title="Sistemas y Perfiles" style="width: 30px; height: 30px; padding: 0;">
+                                        </button>
+                                    </a>
+                                </th>
+                                <td style="text-align: right;">@usu.Accusu_Rut.ToString()-@usu.Accusu_Dv </td>
+                                <td style="text-align: left; white-space: nowrap;">@usu.Accusu_Nombre @usu.Accusu_Apel_Pater @usu.Accusu_Apel_Mater </td>
+                                <td style="text-align: left;">@usu.Accusu_Email</td>
+                                <td style="text-align: right;">@usu.Accusu_Fono</td>
+                                <td style="text-align: right;">@usu.Accusu_Fono_Movil</td>
+                                @foreach (var areas in lstArea)
+                                {
+                                    if (usu.Genara_Id.Equals(areas.Genara_Id))
+                                    {
+                                        <td style="text-align: center;">@areas.Genara_Descripcion</td>
+                                    }
+                                }
+
+                                @if (@usu.Accusu_Vigencia.Equals("S"))
+                                {
+                                    <td style="text-align: center;"><i class="bi bi-circle-fill text-success"></i> Vigente</td>
+                                }
+                                else
+                                {
+                                    <td style="text-align: center;"><i class="bi bi-circle-fill text-warning"></i> No Vigente</td>
+                                }
+                                <th style="text-align: center; white-space: nowrap;">
+
+
+                                    @Html.ActionLink("Administrar", "AccesosUsuario", "Acceso", new { usuarioId = usu.Accusu_Id }, new { @class = "btn btn-primary btn-sm" })
+
+
+                                </th>
+                                <th style="text-align: center; white-space: nowrap;">
+
+                                    @Html.ActionLink("Administrar", "CentrosCostoUsuario", "CentroCosto", new { usuarioId = usu.Accusu_Id }, new { @class = "btn btn-primary btn-sm" })
+                                
+                                </th>
+
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- AGREGAR USUARIO MODAL -->
+<div class="modal fade" id="agregarUsuario" tabindex="-1" role="dialog" aria-hidden="true">
+    @using (Html.BeginForm("IngresaModifica", "Usuario", null, FormMethod.Post, null))
+    {
+        <div class="modal-dialog modal-lg col-8 mx-auto" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModal3Label">Agregar Nuevo Usuario</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <form>
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">RUT:</span>
+                                        @Html.TextBoxFor(Model => usuarioNew.Rut_Compuesto, new { @class = "form-control", @onkeyup = "formateaRut(this);", @onblur = "return Rut(this);" })
+                                        @Html.ValidationMessageFor(Model => usuarioNew.Rut_Compuesto, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Nombre:</span>
+                                        @Html.TextBoxFor(Model => usuarioNew.Accusu_Nombre, new { @class = "form-control", })
+                                        @Html.ValidationMessageFor(Model => usuarioNew.Accusu_Nombre, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Apellido Paterno:</span>
+                                        @Html.TextBoxFor(Model => usuarioNew.Accusu_Apel_Pater, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(Model => usuarioNew.Accusu_Apel_Pater, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Apellido Materno:</span>
+                                        @Html.TextBoxFor(Model => usuarioNew.Accusu_Apel_Mater, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(Model => usuarioNew.Accusu_Apel_Mater, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Correo:</span>
+                                        @Html.TextBoxFor(Model => usuarioNew.Accusu_Email, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(Model => usuarioNew.Accusu_Email, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Teléfono:</span>
+                                        @Html.TextBoxFor(Model => usuarioNew.Accusu_Fono, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(Model => usuarioNew.Accusu_Fono, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Teléfono Móvil:</span>
+                                        @Html.TextBoxFor(Model => usuarioNew.Accusu_Fono_Movil, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(Model => usuarioNew.Accusu_Fono_Movil, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Area:</span>
+                                        @Html.DropDownListFor(x => usuarioNew.Genara_Id,
+                                                  new SelectList(lstArea, "Genara_Id", "Genara_Descripcion"),
+                                                  "-- Seleccione Área --", new { @class = "form-control" }
+                                              )
+                                        @Html.ValidationMessageFor(x => usuarioNew.Genara_Id, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <label class="col-form-label">(*) obligatorio</label>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Agregar Usuario</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+
+<!-- EDITAR USUARIOS -->
+<div class="modal fade" id="editarUsuario" tabindex="-1" role="dialog" aria-hidden="true">
+    @using (Html.BeginForm("IngresaModifica", "Usuario", null, FormMethod.Post, null))
+    {
+        <div class="modal-dialog modal-lg col-8 mx-auto" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModal3Label">Modificar Usuario</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                @Html.HiddenFor(Model => usuarioEdit.Accusu_Id)
+                @Html.HiddenFor(Model => usuarioEdit.Accusu_Dv)
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <form>
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">RUT:</span>
+                                        @Html.TextBoxFor(Model => usuarioEdit.Rut_Compuesto, new { @class = "form-control", @onkeyup = "formateaRut(this);", @onblur = "return Rut(this);" })
+                                        @Html.ValidationMessageFor(Model => usuarioEdit.Rut_Compuesto, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Nombre:</span>
+                                        @Html.TextBoxFor(Model => usuarioEdit.Accusu_Nombre, new { @class = "form-control", })
+                                        @Html.ValidationMessageFor(Model => usuarioEdit.Accusu_Nombre, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Apellido Paterno:</span>
+                                        @Html.TextBoxFor(Model => usuarioEdit.Accusu_Apel_Pater, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(Model => usuarioEdit.Accusu_Apel_Pater, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Apellido Materno:</span>
+                                        @Html.TextBoxFor(Model => usuarioEdit.Accusu_Apel_Mater, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(Model => usuarioEdit.Accusu_Apel_Mater, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Correo:</span>
+                                        @Html.TextBoxFor(Model => usuarioEdit.Accusu_Email, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(Model => usuarioEdit.Accusu_Email, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Teléfono:</span>
+                                        @Html.TextBoxFor(Model => usuarioEdit.Accusu_Fono, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(Model => usuarioEdit.Accusu_Fono, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Teléfono Móvil:</span>
+                                        @Html.TextBoxFor(Model => usuarioEdit.Accusu_Fono_Movil, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(Model => usuarioEdit.Accusu_Fono_Movil, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Area:</span>
+                                        @Html.DropDownListFor(x => usuarioEdit.Genara_Id,
+                                                  new SelectList(lstArea, "Genara_Id", "Genara_Descripcion"),
+                                                  "-- Seleccione Área --", new { @class = "form-control" }
+                                              )
+                                        @Html.ValidationMessageFor(x => usuarioEdit.Genara_Id, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Vigente:</span>
+                                        <div class="form-control">
+                                            @Html.RadioButtonFor(Model => usuarioEdit.Accusu_Vigencia, "S", new { id = "HabilitadoEditS" })
+                                        </div>
+
+                                        <span class="input-group-text">No Vigente:</span>
+                                        <div class="form-control">
+                                            @Html.RadioButtonFor(Model => usuarioEdit.Accusu_Vigencia, "N", new { id = "HabilitadoEditN" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <label class="col-form-label">(*) obligatorio</label>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Modificar</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+

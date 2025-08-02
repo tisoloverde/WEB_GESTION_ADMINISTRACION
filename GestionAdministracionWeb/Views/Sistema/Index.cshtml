@@ -1,0 +1,244 @@
+﻿@model IEnumerable<Object>
+@{ List<GestionAdministracionWeb.Models.Account_Sistema> lstSistema = Model.ToList()[0] as List<GestionAdministracionWeb.Models.Account_Sistema>;
+    GestionAdministracionWeb.Models.Account_Sistema sistemaEdit = Model.ToArray()[1] as GestionAdministracionWeb.Models.Account_Sistema;
+    GestionAdministracionWeb.Models.Account_Sistema sistemaNew = Model.ToArray()[2] as GestionAdministracionWeb.Models.Account_Sistema;
+
+    string classAlerta = string.Empty;
+
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+@{ Html.EnableClientValidation(true);
+    Html.EnableUnobtrusiveJavaScript(true); }
+
+
+
+<script>
+
+    $(document).ready(function (e) {
+        $('#editarSistema').on('show.bs.modal', function (e) {
+            var id = $(e.relatedTarget).data().id;
+
+            var modal = @Html.Raw(Json.Encode(lstSistema));
+
+            for (var i in modal) {
+                if (id == modal[i].Accsis_Id) {
+                    $(e.currentTarget).find('#sistemaEdit_Accsis_Codigo').val(modal[i].Accsis_Codigo);
+                    $(e.currentTarget).find('#sistemaEdit_Accsis_Descripcion').val(modal[i].Accsis_Descripcion);
+                    $(e.currentTarget).find('#sistemaEdit_Accsis_Id').val(modal[i].Accsis_Id);
+                }
+            };
+        });
+
+        $('#tablaSistemas').DataTable(
+            {
+                "language": {
+                    "lengthMenu": "Motrar _MENU_ registros por página",
+                    "zeroRecords": "Sin información",
+                    "search": "Buscar:",
+                    "info": "Mostrando _START_ a _END_ de un total de _TOTAL_ Registros",
+                    "infoEmpty": "Sin información disponible",
+                    "infoFiltered": "(filtered from _MAX_ total records)",
+                    "loadingRecords": "Cargando...",
+                    "processing": "Procesando...",
+                    "paginate": {
+                        "first": "Primero",
+                        "last": "Ultimo",
+                        "next": "Siguiente",
+                        "previous": "Anterior"
+                    }
+                }
+            }
+        );
+
+        setTimeout(function () {
+            $(".content").fadeOut(1500);
+        }, 3000);
+
+    });
+
+</script>
+
+@if (TempData["Estado"] != null)
+{
+    if (TempData["Estado"].ToString().Equals("ERROR"))
+    {
+        <script>
+                Swal.fire({
+                icon: "error",
+                title: "Error",
+                html: "@TempData["Mensaje"].ToString()",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+                })
+        </script>
+    }
+    else
+    {
+        <script>
+                Swal.fire({
+                icon: "success",
+                title: "Aviso",
+                text: "@TempData["Mensaje"].ToString()",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+                })
+        </script>
+    }
+}
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12 mx-auto">
+                <h4 class="personalizado" style="text-align:left;"><i class="bi bi-box-arrow-right"></i>&nbsp;Sistemas</h4>
+            </div>
+            <div class="row mx-auto">
+                <div class="col-md-10 mt-3 mx-auto">
+                    <button class="btn btn-primary float-right" data-toggle="modal"
+                            data-target="">
+                        <i class="bi bi-plus-lg mr-1"></i> Agregar
+                        Sistema
+                    </button>
+                </div>
+            </div>
+            <div class="row mx-auto">
+                <div class="col-10 mx-auto">
+                    <table id="tablaSistemas" class="table table-bordered table-hover">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Código</th>
+                                <th>Descripción</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var sis in lstSistema)
+                            {
+                                <tr>
+                                    <td style="text-align: center;">@sis.Accsis_Codigo</td>
+                                    <td style="text-align: left;">@sis.Accsis_Descripcion</td>
+                                    <th>
+                                        <a href="#" id="edita" data-nombre="@sis.Accsis_Id" data-id="@sis.Accsis_Id" data-toggle="modal" data-target="#editarSistema">
+                                            <!--<img src="~/img/editar.png" />-->
+                                            <button type="button" class="btn btn-success bi bi-pencil-fill rounded-circle btn-sm" title="Editar Sistema" style="width: 30px; height: 30px; padding: 0;">
+                                            </button>
+                                        </a>
+                                    </th>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- AGREGAR USUARIO MODAL -->
+<div class="modal fade" id="agregarSistema" tabindex="-1" role="dialog" aria-hidden="true">
+    @using (Html.BeginForm("IngresaModifica", "Sistema", null, FormMethod.Post, null))
+    {
+        <div class="modal-dialog modal-lg col-8 mx-auto" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModal3Label">Agregar Nuevo Sistema</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <form>
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Código:</span>
+                                        @Html.TextBoxFor(Model => sistemaNew.Accsis_Codigo, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(Model => sistemaNew.Accsis_Codigo, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Descripción:</span>
+                                        @Html.TextBoxFor(Model => sistemaNew.Accsis_Descripcion, new { @class = "form-control", })
+                                        @Html.ValidationMessageFor(Model => sistemaNew.Accsis_Descripcion, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <label class="col-form-label">(*) obligatorio</label>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Agregar Sistema</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+
+<!-- EDITAR SISTEMA -->
+<div class="modal fade" id="editarSistema" tabindex="-1" role="dialog" aria-hidden="true">
+    @using (Html.BeginForm("IngresaModifica", "Sistema", null, FormMethod.Post, null))
+    {
+        <div class="modal-dialog modal-lg col-8 mx-auto" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModal3Label">Modificar Usuario</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                @Html.HiddenFor(Model => sistemaEdit.Accsis_Id)
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <form>
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Código:</span>
+                                        @Html.TextBoxFor(Model => sistemaEdit.Accsis_Codigo, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(Model => sistemaEdit.Accsis_Codigo, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Descripción:</span>
+                                        @Html.TextBoxFor(Model => sistemaEdit.Accsis_Descripcion, new { @class = "form-control", })
+                                        @Html.ValidationMessageFor(Model => sistemaEdit.Accsis_Descripcion, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <label class="col-form-label">(*) obligatorio</label>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Modificar</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+

@@ -1,0 +1,267 @@
+﻿@model IEnumerable<Object>
+@{
+    List<GestionAdministracionWeb.Models.Account_Sistema> lstSistema = Model.ToList()[0] as List<GestionAdministracionWeb.Models.Account_Sistema>;
+    List<GestionAdministracionWeb.Models.Account_Perfil> lstPerfil = Model.ToList()[1] as List<GestionAdministracionWeb.Models.Account_Perfil>;
+    GestionAdministracionWeb.Models.Account_Perfil perfilSistemaEdit = Model.ToArray()[2] as GestionAdministracionWeb.Models.Account_Perfil;
+    GestionAdministracionWeb.Models.Account_Perfil perfilSistemaNew = Model.ToArray()[3] as GestionAdministracionWeb.Models.Account_Perfil;
+    GestionAdministracionWeb.Models.Account_Sistema sistema = Model.ToArray()[4] as GestionAdministracionWeb.Models.Account_Sistema;
+
+    string classAlerta = string.Empty;
+
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+@{ Html.EnableClientValidation(true);
+    Html.EnableUnobtrusiveJavaScript(true); }
+
+
+
+<script>
+
+    $(document).ready(function (e) {
+        $('#editarPerfil').on('show.bs.modal', function (e) {
+            var id = $(e.relatedTarget).data().id;
+
+            var modal = @Html.Raw(Json.Encode(lstPerfil));
+
+            for (var i in modal) {
+                if (id == modal[i].Accper_Id) {
+                    $(e.currentTarget).find('#perfilSistemaEdit_Accper_Id').val(modal[i].Accper_Id);
+                    $(e.currentTarget).find('#perfilSistemaEdit_Accper_Descripcion').val(modal[i].Accper_Descripcion);
+                    $(e.currentTarget).find('#perfilSistemaEdit_Accsis_Id').val(modal[i].Accsis_Id);
+                }
+            };
+        });
+
+
+        $('#agregarPerfil').on('show.bs.modal', function (e) {
+            var sis = @Html.Raw(Json.Encode(sistema));
+            $(e.currentTarget).find('#perfilSistemaNew_Accsis_Id').val(sis.Accsis_Id);
+        });
+
+        $('#tablaPerfiles').DataTable(
+            {
+                "language": {
+                    "lengthMenu": "Motrar _MENU_ registros por página",
+                    "zeroRecords": "Sin información",
+                    "search": "Buscar:",
+                    "info": "Mostrando _START_ a _END_ de un total de _TOTAL_ Registros",
+                    "infoEmpty": "Sin información disponible",
+                    "infoFiltered": "(filtered from _MAX_ total records)",
+                    "loadingRecords": "Cargando...",
+                    "processing": "Procesando...",
+                    "paginate": {
+                        "first": "Primero",
+                        "last": "Ultimo",
+                        "next": "Siguiente",
+                        "previous": "Anterior"
+                    }
+                }
+            }
+        );
+
+        setTimeout(function () {
+            $(".content").fadeOut(1500);
+        }, 3000);
+
+    });
+
+</script>
+
+@if (TempData["Estado"] != null)
+{
+    if (TempData["Estado"].ToString().Equals("ERROR"))
+    {
+        <script>
+                Swal.fire({
+                icon: "error",
+                title: "Error",
+                html: "@TempData["Mensaje"].ToString()",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+                })
+        </script>
+    }
+    else
+    {
+        <script>
+                Swal.fire({
+                icon: "success",
+                title: "Aviso",
+                html: "@TempData["Mensaje"].ToString()",
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#e60012',
+                })
+        </script>
+    }
+}
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="row mx-auto">
+            <div class="col-md-12 mx-auto">
+                <h4 class="personalizado" style="text-align:left;"><i class="bi bi-box-arrow-right"></i>&nbsp;Perfiles de Usuario por Sistema</h4>
+            </div>
+            @using (Html.BeginForm("Cargar", "Perfil", null, FormMethod.Post, null))
+            {
+                <div class="row mx-auto">
+                    <div class="col-md-8 mt-3 mx-auto">
+                        <div class="row">
+                            <div class="col-md-5 mt-3 auto">
+                                @Html.DropDownListFor(x => sistema.Accsis_Id,
+                                 new SelectList(lstSistema, "Accsis_Id", "Accsis_Descripcion"),
+                                 "-- Selecciona Sistema --", new { @class = "form-control", id = "sistemaDropdown", data_placeholder = "Selecciona Sistema" })
+                            </div>
+                            <div class="col-md-3 mt-3 auto">
+                                <input type="submit" class="btn btn-primary float-left px-4" value="Buscar">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="row mx-auto">
+                <div class="col-md-8 mt-3 mx-auto">
+                    <button class="btn btn-primary float-right" data-toggle="modal"
+                            data-target="#agregarPerfil">
+                        <i class="bi bi-plus-lg mr-1"></i> Agregar
+                        Perfil
+                    </button>
+                </div>
+            </div>
+            <div class="row mx-auto">
+                <div class="col-8 mx-auto">
+                    <table id="tablaPerfiles" class="table table-bordered table-hover">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="text-align: center;">Id</th>
+                                <th>Descripción</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var per in lstPerfil)
+                            {
+                                <tr>
+                                    <td style="text-align: center; white-space: nowrap;">@per.Accper_Id</td>
+                                    <td style="text-align: left;">@per.Accper_Descripcion</td>
+                                    <th>
+                                        <a href="#" id="edita" data-nombre="@per.Accper_Id" data-id="@per.Accper_Id" data-toggle="modal" data-target="#editarPerfil">
+                                            <!--<img src="~/img/editar.png" />-->
+                                            <button type="button" class="btn btn-success bi bi-pencil-fill rounded-circle btn-sm" title="Editar Perfil" style="width: 30px; height: 30px; padding: 0;">
+                                            </button>
+                                        </a>
+                                    </th>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- AGREGAR PERFIL MODAL -->
+<div class="modal fade" id="agregarPerfil" tabindex="-1" role="dialog" aria-hidden="true">
+    @using (Html.BeginForm("IngresaModifica", "Perfil", null, FormMethod.Post, null))
+    {
+        <div class="modal-dialog modal-lg col-8 mx-auto" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModal3Label">Agregar Nuevo Perfil al Sistema</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                @Html.HiddenFor(Model => perfilSistemaNew.Accsis_Id)
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <form>
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Descripción:</span>
+                                        @Html.TextBoxFor(Model => perfilSistemaNew.Accper_Descripcion, new { @class = "form-control", })
+                                        @Html.ValidationMessageFor(Model => perfilSistemaNew.Accper_Descripcion, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <label class="col-form-label">(*) obligatorio</label>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Agregar Perfil</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+
+<!-- EDITAR PERFIL -->
+<div class="modal fade" id="editarPerfil" tabindex="-1" role="dialog" aria-hidden="true">
+    @using (Html.BeginForm("IngresaModifica", "Perfil", null, FormMethod.Post, null))
+    {
+        <div class="modal-dialog modal-lg col-8 mx-auto" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModal3Label">Modificar Perfil</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                @Html.HiddenFor(Model => perfilSistemaEdit.Accsis_Id)
+                @Html.HiddenFor(Model => perfilSistemaEdit.Accper_Id)
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <form>
+                                <div class="row">
+                                    <div class="input-group mb-3 col-8 mx-auto">
+                                        <span class="input-group-text">Descripción:</span>
+                                        @Html.TextBoxFor(Model => perfilSistemaEdit.Accper_Descripcion, new { @class = "form-control", })
+                                        @Html.ValidationMessageFor(Model => perfilSistemaEdit.Accper_Descripcion, null, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <label class="col-form-label">(*) obligatorio</label>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Modificar</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+
+    $(document).ready(function () {
+
+        var sistema = @Html.Raw(Json.Encode(sistema));
+
+        const selectSistema = document.getElementById("sistemaDropdown"); // Selecciona el elemento <select>
+        selectSistema.value = sistema.Accsis_Id; // Establece la opción con el valor "opcion2" como seleccionada
+
+    });
+</script>

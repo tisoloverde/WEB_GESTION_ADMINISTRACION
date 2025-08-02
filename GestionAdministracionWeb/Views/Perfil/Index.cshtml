@@ -1,0 +1,52 @@
+﻿@model IEnumerable<Object>
+@{
+    List<GestionAdministracionWeb.Models.Account_Sistema> lstSistema = Model.ToList()[0] as List<GestionAdministracionWeb.Models.Account_Sistema>;
+    GestionAdministracionWeb.Models.Account_Sistema sistema = new GestionAdministracionWeb.Models.Account_Sistema();
+
+    string classAlerta = string.Empty;
+
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+@{ Html.EnableClientValidation(true);
+    Html.EnableUnobtrusiveJavaScript(true); }
+
+<script>
+
+    $(document).ready(function (e) {
+
+        setTimeout(function () {
+            $(".content").fadeOut(1500);
+        }, 3000);
+
+    });
+
+</script>
+
+
+<div class="card shadow">
+    <div class="card-body">
+        @using (Html.BeginForm("Cargar", "Perfil", null, FormMethod.Post, null))
+        {
+            <div class="row mx-auto">
+                <div class="col-md-12 mx-auto">
+                    <h4 class="personalizado" style="text-align:left;"><i class="bi bi-box-arrow-right"></i>&nbsp;Perfiles de Usuario por Sistema</h4>
+                </div>
+            </div>
+            <div class="row mx-auto">
+                <div class="col-md-8 mt-3 mx-auto">
+                    <div class="row">
+                        <div class="col-md-5 mt-3 auto">
+                            @Html.DropDownListFor(x => sistema.Accsis_Id,
+                             new SelectList(lstSistema, "Accsis_Id", "Accsis_Descripcion"),
+                             "-- Selecciona Sistema --", new { @class = "form-control", data_placeholder = "Selecciona Sistema" })
+                        </div>
+                        <div class="col-md-3 mt-3 auto">
+                            <input type="submit" class="btn btn-primary float-left px-4" value="Buscar">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

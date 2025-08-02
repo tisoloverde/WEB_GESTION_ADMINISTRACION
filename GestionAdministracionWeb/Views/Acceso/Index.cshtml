@@ -1,0 +1,90 @@
+﻿@model IEnumerable<Object>
+@{
+    List<GestionAdministracionWeb.Models.Account_Sistema> lstSistema = Model.ToList()[0] as List<GestionAdministracionWeb.Models.Account_Sistema>;
+    List<GestionAdministracionWeb.Models.Account_Perfil> lstPerfil = Model.ToList()[1] as List<GestionAdministracionWeb.Models.Account_Perfil>;
+    GestionAdministracionWeb.Models.Account_Sistema sistema = Model.ToArray()[2] as GestionAdministracionWeb.Models.Account_Sistema;
+    GestionAdministracionWeb.Models.Account_Perfil perfil = Model.ToArray()[3] as  GestionAdministracionWeb.Models.Account_Perfil;
+
+
+    string classAlerta = string.Empty;
+
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+@{ Html.EnableClientValidation(true);
+    Html.EnableUnobtrusiveJavaScript(true); }
+
+<script>
+
+    $(document).ready(function (e) {
+
+        setTimeout(function () {
+            $(".content").fadeOut(1500);
+        }, 3000);
+
+    });
+
+</script>
+
+
+<div class="card shadow">
+    <div class="card-body">
+        @using (Html.BeginForm("Cargar", "Acceso", null, FormMethod.Post, null))
+        {
+            <div class="row mx-auto">
+                <div class="col-md-12 mx-auto">
+                    <h4 class="personalizado" style="text-align:left;"><i class="bi bi-box-arrow-right"></i>&nbsp;Accesos por Sistema y Perfil</h4>
+                </div>
+            </div>
+            <div class="row mx-auto">
+                <div class="col-md-10 mt-3 mx-auto">
+                    <div class="row">
+                        <div class="col-md-4 mt-3 auto">
+                            @Html.DropDownListFor(x => sistema.Accsis_Id,
+                             new SelectList(lstSistema, "Accsis_Id", "Accsis_Descripcion"),
+                             "-- Selecciona Sistema --", new { @class = "form-control", id = "sistemaDropdown", data_placeholder = "Selecciona Sistema" })
+                        </div>
+                        <div class="col-md-4 mt-3 auto">
+                            @Html.DropDownListFor(x => perfil.Accper_Id,
+                                             new SelectList(Enumerable.Empty<SelectListItem>(), "Accper_Id", "Accper_Descripcion"),
+                                             "-- Seleccione Perfil --",
+                                             new { @class = "form-control", id = "perfilDropdown" })
+                            @Html.ValidationMessageFor(x => perfil.Accper_Id, null, new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-2 mt-3 auto">
+                            <input type="submit" class="btn btn-primary float-left px-4" value="Buscar">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    var perfilesList = @Html.Raw(Json.Encode(lstPerfil));
+
+    $(document).ready(function () {
+        // Cuando se seleccione un sistema para cargar perfiles asociados
+        $('#sistemaDropdown').change(function () {
+            var sistemaId = $(this).val(); // Obtener el ID del sistema seleccionado
+
+            // Limpiar el dropdown de perfiles
+            $('#perfilDropdown').empty();
+            $('#perfilDropdown').append($('<option>').val('').text('-- Seleccione Perfil --')); // Opción por defecto
+
+            // Si hay una sistema seleccionado
+            if (sistemaId) {
+                // Filtrar los perfiles que pertenecen al sistema seleccionado
+                var filteredPerfiles = perfilesList.filter(function (item) {
+                    return item.Accsis_Id == sistemaId; // Comparar con la familia seleccionada
+                });
+
+                // Llenar el dropdown con las sub-familias filtradas
+                $.each(filteredPerfiles, function (index, item) {
+                    $('#perfilDropdown').append($('<option>').val(item.Accper_Id).text(item.Accper_Descripcion));
+                });
+            }
+        });
+    });
+</script>
