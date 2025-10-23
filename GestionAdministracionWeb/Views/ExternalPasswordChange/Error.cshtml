@@ -1,0 +1,92 @@
+@{
+    ViewBag.Title = "Error - Cambio de Contraseña";
+    Layout = "~/Views/Shared/_LayoutPublic.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Error
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 4rem;"></i>
+                    </div>
+                    
+                    <h5 class="text-danger mb-3">No se pudo procesar la solicitud</h5>
+                    
+                    @if (!string.IsNullOrEmpty(ViewBag.Error))
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-x-circle"></i>
+                            @ViewBag.Error
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="mb-3">
+                            Ha ocurrido un error al procesar su solicitud de cambio de contraseña.
+                        </p>
+                    }
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>¿Qué puede hacer?</strong>
+                        <ul class="list-unstyled mt-2 mb-0">
+                            <li>• Solicite un nuevo enlace desde la aplicación de origen</li>
+                            <li>• Verifique que el enlace esté completo y correcto</li>
+                            <li>• Contacte al administrador del sistema si el problema persiste</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="button" class="btn btn-secondary" onclick="cerrarVentana();">
+                            <i class="bi bi-x-circle"></i> Cerrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function cerrarVentana() {
+        // Intentar cerrar la ventana/pestaña
+        if (window.opener) {
+            // Si fue abierta desde otra ventana, cerrarla
+            window.close();
+        } else {
+            // Si es la ventana principal, intentar cerrar o redirigir al inicio
+            if (confirm('¿Desea cerrar esta ventana?')) {
+                // Intentar cerrar la ventana
+                window.close();
+                
+                // Si no se puede cerrar (por restricciones del navegador), 
+                // mostrar mensaje al usuario
+                setTimeout(function() {
+                    alert('Por favor, cierre manualmente esta pestaña/ventana.');
+                }, 100);
+            }
+        }
+    }
+</script>
+
+<style>
+    .alert ul {
+        text-align: left;
+        margin-bottom: 0;
+    }
+    
+    .alert li {
+        margin-bottom: 0.25rem;
+    }
+    
+    .card {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+</style>

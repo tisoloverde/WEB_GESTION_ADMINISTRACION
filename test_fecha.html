@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Formato Fecha</title>
+</head>
+<body>
+    <h3>Test de formato de fecha:</h3>
+    <p>Fecha actual + 24 horas: <span id="fecha24h"></span></p>
+    
+    <script>
+        // Simular lo que debería mostrar la aplicación
+        var ahora = new Date();
+        var en24horas = new Date(ahora.getTime() + (24 * 60 * 60 * 1000));
+        
+        var dia = String(en24horas.getDate()).padStart(2, '0');
+        var mes = String(en24horas.getMonth() + 1).padStart(2, '0');
+        var anio = en24horas.getFullYear();
+        var horas = String(en24horas.getHours()).padStart(2, '0');
+        var minutos = String(en24horas.getMinutes()).padStart(2, '0');
+        var segundos = String(en24horas.getSeconds()).padStart(2, '0');
+        
+        var fechaFormateada = dia + '/' + mes + '/' + anio + ' ' + horas + ':' + minutos + ':' + segundos;
+        
+        document.getElementById('fecha24h').textContent = fechaFormateada;
+        
+        console.log('Fecha actual:', ahora);
+        console.log('Fecha + 24h:', en24horas);
+        console.log('Formato esperado:', fechaFormateada);
+    </script>
+</body>
+</html>

@@ -152,7 +152,7 @@
                                 Centros de costo disponibles para usuario
                             </div>
                             <div class="col-md-6 mt-3 auto text-lg-right" style="height: 40px;">
-                                @if (lstCentrosCostoNoAsociados.Count > 0)
+                                @if (lstCentrosCostoNoAsociados.Where(cc => cc.Gencencos_Estado == "S").Count() > 0)
                                 {
                                     <a href="#" onclick="AgregarCentroCostoUsuarioTodos(0,@usuario.Accusu_Id);">
                                         <button type="button" class="btn btn-primary">
@@ -172,7 +172,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var centrosCostoNoAsoc in lstCentrosCostoNoAsociados)
+                                @foreach (var centrosCostoNoAsoc in lstCentrosCostoNoAsociados.Where(cc => cc.Gencencos_Estado == "S"))
                                 {
                                     <tr>
                                         <th class="text-left">@centrosCostoNoAsoc.Gencencos_Codigo</th>
@@ -203,7 +203,7 @@
                                 Centros de costo asociados al usuario
                             </div>
                             <div class="col-md-6 mt-3 auto text-lg-right" style="height: 40px;">
-                                @if (lstCentrosCostoAsociados.Count > 0)
+                                @if (lstCentrosCostoAsociados.Where(cc => cc.Gencencos_Estado == "S").Count() > 0)
                                 {
                                     <a href="#" onclick="EliminaCentroCostoUsuarioTodos(0,@usuario.Accusu_Id);">
                                         <button type="button" class="btn btn-primary">
@@ -224,7 +224,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var centrosCostoAsoc in lstCentrosCostoAsociados)
+                                @foreach (var centrosCostoAsoc in lstCentrosCostoAsociados.Where(cc => cc.Gencencos_Estado == "S"))
                                 {
                                     <tr>
                                         <th class="text-left">@centrosCostoAsoc.Gencencos_Codigo</th>

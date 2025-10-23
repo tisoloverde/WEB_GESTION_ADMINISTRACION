@@ -17,6 +17,130 @@
 
 <script>
 
+    // Función para limpiar todos los modales de manera agresiva
+    function cerrarTodosLosModales() {
+        console.log('Ejecutando limpieza agresiva de modales');
+        
+        // Cerrar todos los modales específicamente
+        $('.modal').each(function() {
+            $(this).modal('hide');
+        });
+        
+        // Remover todas las clases y elementos residuales
+        $('body').removeClass('modal-open');
+        $('.modal-backdrop').remove();
+        
+        // Restaurar estilos del body
+        $('body').css({
+            'overflow': '',
+            'padding-right': ''
+        });
+        
+        // Forzar el evento hidden en todos los modales
+        $('.modal').trigger('hidden.bs.modal');
+        
+        console.log('Limpieza de modales completada');
+    }
+
+    // Función específica para cerrar el modal de reset de manera agresiva
+    function cerrarModalReset() {
+        console.log('Cerrando modal de reset específicamente');
+        
+        var modal = $('#resetClaveModal');
+        
+        // Forzar cierre inmediato sin usar Bootstrap
+        modal.hide();
+        modal.removeClass('show in fade');
+        modal.attr('aria-hidden', 'true');
+        modal.css('display', 'none');
+        
+        // Limpiar el backdrop
+        $('.modal-backdrop').remove();
+        
+        // Restaurar el estado del body
+        $('body').removeClass('modal-open');
+        $('body').css({
+            'overflow': '',
+            'padding-right': ''
+        });
+        
+        // Limpiar datos del modal y del botón
+        var button = $('#confirmarResetClave');
+        button.prop('disabled', false);
+        button.html('<i class="bi bi-key-fill"></i> Confirmar Reset');
+        button.removeData('id').removeData('rut').removeData('dv').removeData('email').removeData('nombre');
+        
+        // Destruir completamente la instancia de Bootstrap del modal
+        setTimeout(function() {
+            modal.removeData('bs.modal');
+            modal.off('.bs.modal');
+            
+            // Recrear los event listeners del modal
+            reinicializarModalReset();
+            
+            console.log('Modal de reset destruido y reinicializado');
+        }, 100);
+    }
+
+    // Función para reinicializar el modal después de destruirlo
+    function reinicializarModalReset() {
+        var modal = $('#resetClaveModal');
+        
+        // Limpiar todos los eventos anteriores
+        modal.off('show.bs.modal hidden.bs.modal');
+        
+        // Reinicializar eventos del modal
+        modal.on('show.bs.modal', function (e) {
+            console.log('Abriendo modal de reset (reinicializado)');
+            
+            // Limpiar cualquier estado residual antes de abrir
+            $('.modal-backdrop').remove();
+            $('body').removeClass('modal-open');
+            
+            var button = $(e.relatedTarget);
+            var id = button.data('id');
+            var rut = button.data('rut');
+            var dv = button.data('dv');
+            var nombre = button.data('nombre');
+            var email = button.data('email');
+            
+            // Actualizar contenido del modal
+            $('#nombreUsuarioReset').text(nombre);
+            $('#emailUsuarioReset').text(email);
+            
+            // Guardar datos en el botón de confirmación
+            $('#confirmarResetClave').data('id', id);
+            $('#confirmarResetClave').data('rut', rut);
+            $('#confirmarResetClave').data('dv', dv);
+            $('#confirmarResetClave').data('email', email);
+            $('#confirmarResetClave').data('nombre', nombre);
+            
+            console.log('Modal de reset configurado con datos:', { id, rut, dv, email, nombre });
+        });
+
+        modal.on('hidden.bs.modal', function (e) {
+            console.log('Evento hidden.bs.modal disparado (reinicializado)');
+            
+            // Restaurar el botón a su estado original
+            var button = $('#confirmarResetClave');
+            button.prop('disabled', false);
+            button.html('<i class="bi bi-key-fill"></i> Confirmar Reset');
+            
+            // Limpiar datos del botón
+            button.removeData('id').removeData('rut').removeData('dv').removeData('email').removeData('nombre');
+            
+            // Asegurar que el backdrop se elimine completamente
+            setTimeout(function() {
+                $('.modal-backdrop').remove();
+                $('body').removeClass('modal-open');
+                $('body').css({
+                    'overflow': '',
+                    'padding-right': ''
+                });
+            }, 50);
+        });
+    }
+
     $(document).ready(function (e) {
         $('#editarUsuario').on('show.bs.modal', function (e) {
             var id = $(e.relatedTarget).data().id;
@@ -43,6 +167,219 @@
 
                 }
             };
+        });
+
+        // Inicializar el modal de reset de clave
+        reinicializarModalReset();
+
+        // Manejar clic en botones de reset de clave para forzar apertura
+        $(document).on('click', 'a[data-target="#resetClaveModal"]', function(e) {
+            e.preventDefault();
+            console.log('Clic en botón de reset detectado');
+            
+            var $this = $(this);
+            var modalId = '#resetClaveModal';
+            
+            // Verificar si el modal está funcionando correctamente
+            setTimeout(function() {
+                if (!$(modalId).hasClass('show') && !$(modalId).is(':visible')) {
+                    console.log('Modal no se abrió automáticamente, forzando apertura');
+                    
+                    // Forzar la apertura del modal
+                    $(modalId).modal('show');
+                    
+                    // Trigger manual del evento show.bs.modal con los datos correctos
+                    var fakeEvent = $.Event('show.bs.modal');
+                    fakeEvent.relatedTarget = $this[0];
+                    $(modalId).trigger(fakeEvent);
+                }
+            }, 100);
+        });
+
+        // Manejar confirmación de reset de clave
+        $('#confirmarResetClave').off('click').on('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            var button = $(this);
+            
+            // Verificar si ya está procesando para evitar múltiples ejecuciones
+            if (button.prop('disabled')) {
+                console.log('Ya está procesando, ignorando click duplicado');
+                return false;
+            }
+            
+            var id = button.data('id');
+            var rut = button.data('rut');
+            var dv = button.data('dv');
+            var email = button.data('email');
+            var nombre = button.data('nombre');
+            
+            // Debug: Verificar datos
+            console.log('Datos para reset:', { id: id, rut: rut, dv: dv, email: email, nombre: nombre });
+            
+            // Validar que tenemos todos los datos necesarios
+            if (!id || !rut || !email) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: "Faltan datos necesarios para el reset de clave.",
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#e60012',
+                });
+                return false;
+            }
+            
+            // Deshabilitar botón inmediatamente para evitar clics múltiples
+            button.prop('disabled', true);
+            button.html('<i class="spinner-border spinner-border-sm"></i> Procesando...');
+            
+            // Cerrar el modal inmediatamente
+            console.log('Cerrando modal de reset antes de AJAX');
+            cerrarModalReset();
+            
+            // Hacer llamada AJAX al controller
+            $.ajax({
+                url: '@Url.Action("CambioClave", "Usuario")',
+                type: 'POST',
+                dataType: 'json',
+                cache: false,
+                data: {
+                    usuarioId: id,
+                    rut: rut,
+                    dv: dv,
+                    email: email,
+                    nombreCompleto: nombre
+                },
+                beforeSend: function() {
+                    console.log('Enviando solicitud AJAX...');
+                },
+                success: function (response) {
+                    console.log('=== RESPUESTA AJAX ===');
+                    console.log('Tipo de respuesta:', typeof response);
+                    console.log('Respuesta completa:', response);
+                    console.log('response.success:', response.success);
+                    console.log('response.message:', response.message);
+                    console.log('JSON stringify:', JSON.stringify(response));
+                    
+                    // No intentar cerrar modales aquí ya que se cerraron antes del AJAX
+                    
+                    // Verificar si la respuesta es un string y parsearlo
+                    if (typeof response === 'string') {
+                        try {
+                            response = JSON.parse(response);
+                            console.log('Respuesta parseada:', response);
+                        } catch (e) {
+                            console.log('Error parseando JSON:', e);
+                            console.log('Respuesta raw:', response);
+                        }
+                    }
+                    
+                    if (response && response.success === true) {
+                        console.log('Mostrando mensaje de éxito');
+                        Swal.fire({
+                            icon: "success",
+                            title: "¡Éxito!",
+                            text: response.message,
+                            confirmButtonText: 'Aceptar',
+                            confirmButtonColor: '#28a745',
+                            allowOutsideClick: false
+                        }).then(function(result) {
+                            // Solo verificar que no queden modales residuales
+                            if (result.isConfirmed) {
+                                console.log('Usuario aceptó modal de éxito - verificando limpieza');
+                                // Verificación final por si acaso
+                                if ($('.modal-backdrop').length > 0 || $('body').hasClass('modal-open')) {
+                                    console.log('Limpiando elementos residuales encontrados');
+                                    cerrarTodosLosModales();
+                                }
+                            }
+                        });
+                    } else {
+                        console.log('Mostrando mensaje de error');
+                        console.log('Valor de success:', response ? response.success : 'response es null/undefined');
+                        Swal.fire({
+                            icon: "error",
+                            title: "Error",
+                            text: (response && response.message) ? response.message : "Error desconocido - verifique la consola para más detalles",
+                            confirmButtonText: 'Aceptar',
+                            confirmButtonColor: '#e60012',
+                            allowOutsideClick: false
+                        }).then(function(result) {
+                            // Solo verificar que no queden modales residuales
+                            if (result.isConfirmed) {
+                                console.log('Usuario aceptó modal de error - verificando limpieza');
+                                // Verificación final por si acaso
+                                if ($('.modal-backdrop').length > 0 || $('body').hasClass('modal-open')) {
+                                    console.log('Limpiando elementos residuales encontrados');
+                                    cerrarTodosLosModales();
+                                }
+                            }
+                        });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log('=== ERROR AJAX ===');
+                    console.log('Status:', status);
+                    console.log('Error:', error);
+                    console.log('XHR Status:', xhr.status);
+                    console.log('XHR statusText:', xhr.statusText);
+                    console.log('Response Text:', xhr.responseText);
+                    console.log('XHR object completo:', xhr);
+                    
+                    // No intentar cerrar modales aquí ya que se cerraron antes del AJAX
+                    
+                    var errorMessage = "Ha ocurrido un error inesperado al resetear la clave.";
+                    
+                    if (xhr.responseText) {
+                        try {
+                            var errorResponse = JSON.parse(xhr.responseText);
+                            if (errorResponse.message) {
+                                errorMessage = errorResponse.message;
+                            }
+                        } catch (e) {
+                            errorMessage += " Detalles: " + xhr.responseText.substring(0, 200);
+                        }
+                    }
+                    
+                    errorMessage += " (Status: " + xhr.status + ", Error: " + error + ")";
+                    
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        text: errorMessage,
+                        confirmButtonText: 'Aceptar',
+                        confirmButtonColor: '#e60012',
+                        allowOutsideClick: false
+                    }).then(function(result) {
+                        // Solo verificar que no queden modales residuales
+                        if (result.isConfirmed) {
+                            console.log('Usuario aceptó modal de error AJAX - verificando limpieza');
+                            // Verificación final por si acaso
+                            if ($('.modal-backdrop').length > 0 || $('body').hasClass('modal-open')) {
+                                console.log('Limpiando elementos residuales encontrados');
+                                cerrarTodosLosModales();
+                            }
+                        }
+                    });
+                },
+                complete: function () {
+                    console.log('Completando llamada AJAX');
+                    // Restaurar botón (por si no se cerró el modal correctamente)
+                    button.prop('disabled', false);
+                    button.html('<i class="bi bi-key-fill"></i> Confirmar Reset');
+                    
+                    // Verificación final para asegurar que no queden modales colgados
+                    setTimeout(function() {
+                        if ($('#resetClaveModal').hasClass('show') || $('.modal-backdrop').length > 0) {
+                            console.log('Modal detectado aún abierto, forzando cierre');
+                            cerrarModalReset();
+                        }
+                    }, 200);
+                }
+            });
+            
+            return false;
         });
 
         $('#tablaUsuarios').DataTable(
@@ -115,11 +452,13 @@
             </div>
             <div class="row mx-auto">
                 <div class="col-md-11 mt-3 mx-auto">
-                    <button class="btn btn-primary float-right" data-toggle="modal"
-                            data-target="#agregarUsuario">
-                        <i class="bi bi-plus-lg mr-1"></i> Agregar
-                        usuarios
-                    </button>
+                    <div class="float-right">
+                        <button class="btn btn-primary" data-toggle="modal"
+                                data-target="#agregarUsuario">
+                            <i class="bi bi-plus-lg mr-1"></i> Agregar
+                            usuarios
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="row mx-auto">
@@ -149,9 +488,16 @@
                                         <button type="button" class="btn btn-success bi bi-pencil-fill rounded-circle btn-sm" title="Editar Usuario" style="width: 30px; height: 30px; padding: 0;">
                                         </button>
                                     </a>
-                                    <a href="#" id="sistemaPerfil" data-nombre="@usu.Accusu_Id" data-id="@usu.Accusu_Id" data-toggle="modal" data-target="">
+                                    <a href="#" id="seteoClave" 
+                                       data-id="@usu.Accusu_Id" 
+                                       data-rut="@usu.Accusu_Rut" 
+                                       data-dv="@usu.Accusu_Dv"
+                                       data-nombre="@usu.Accusu_Nombre @usu.Accusu_Apel_Pater @usu.Accusu_Apel_Mater" 
+                                       data-email="@usu.Accusu_Email" 
+                                       data-toggle="modal" 
+                                       data-target="#resetClaveModal">
                                         <!--<img src="~/img/editar.png" />-->
-                                        <button type="button" class="btn btn-warning bi bi-key-fill rounded-circle btn-sm" title="Sistemas y Perfiles" style="width: 30px; height: 30px; padding: 0;">
+                                        <button type="button" class="btn btn-warning bi bi-key-fill rounded-circle btn-sm" title="Seteo de Clave" style="width: 30px; height: 30px; padding: 0;">
                                         </button>
                                     </a>
                                 </th>
@@ -420,6 +766,37 @@
             </div>
         </div>
     }
+</div>
+
+<!-- Modal para Confirmación de Reset de Clave -->
+<div class="modal fade" id="resetClaveModal" tabindex="-1" role="dialog" aria-labelledby="resetClaveModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="resetClaveModalLabel">
+                    <i class="bi bi-key-fill"></i> Reseteo de Clave de Usuario
+                </h5>
+                <button type="button" class="close" onclick="cerrarModalReset();" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <strong>¡Atención!</strong>
+                </div>
+                <p>La clave del usuario <strong><span id="nombreUsuarioReset"></span></strong> será inicializada.</p>
+                <p>Se enviará un correo electrónico con la nueva clave temporal a: <strong><span id="emailUsuarioReset"></span></strong></p>
+                <p>¿Está seguro que desea continuar?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="cerrarModalReset();">Cancelar</button>
+                <button type="button" class="btn btn-warning" id="confirmarResetClave">
+                    <i class="bi bi-key-fill"></i> Confirmar Reset
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 

@@ -1,0 +1,154 @@
+@{
+    ViewBag.Title = "Test de Token - Paso a Paso";
+    Layout = "~/Views/Shared/_LayoutPublic.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-bug-fill"></i> Test de Token - Diagnóstico Paso a Paso
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(ViewBag.TokenReceived))
+                    {
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Token a Probar:</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" value="@ViewBag.TokenReceived" readonly>
+                                <button class="btn btn-outline-secondary" type="button" onclick="copyToken()">
+                                    <i class="bi bi-clipboard"></i> Copiar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>🔍 Proceso de Validación:</h5>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>1. Recepción de Token</span>
+                                        <span>@Html.Raw(ViewBag.Step1)</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>2. Validación de Token</span>
+                                        <span>@Html.Raw(ViewBag.Step2)</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>3. Creación de Modelo</span>
+                                        <span>@Html.Raw(ViewBag.Step3)</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>4. Preparar Vista</span>
+                                        <span>@Html.Raw(ViewBag.Step4)</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <h5>📊 Información Detallada:</h5>
+                                
+                                @if (!string.IsNullOrEmpty(ViewBag.TokenData))
+                                {
+                                    <div class="alert alert-info">
+                                        <strong>Datos del Token:</strong><br>
+                                        @ViewBag.TokenData
+                                    </div>
+                                }
+                                
+                                @if (!string.IsNullOrEmpty(ViewBag.ModelInfo))
+                                {
+                                    <div class="alert alert-success">
+                                        <strong>Datos del Modelo:</strong><br>
+                                        @ViewBag.ModelInfo
+                                    </div>
+                                }
+                                
+                                @if (!string.IsNullOrEmpty(ViewBag.RedirectUrl))
+                                {
+                                    <div class="alert alert-warning">
+                                        <strong>URL de Redirección:</strong><br>
+                                        <a href="@ViewBag.RedirectUrl" target="_blank" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-arrow-right-circle"></i> Ir a Cambio de Contraseña
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/ExternalPasswordChange/GenerateTestToken" class="btn btn-secondary">
+                                <i class="bi bi-arrow-clockwise"></i> Generar Nuevo Token
+                            </a>
+                            @if (!string.IsNullOrEmpty(ViewBag.RedirectUrl))
+                            {
+                                <a href="@ViewBag.RedirectUrl" class="btn btn-primary" target="_blank">
+                                    <i class="bi bi-arrow-right-circle"></i> Probar Cambio de Contraseña
+                                </a>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>No se recibió ningún token para probar</strong>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Ingrese un token para probar:</label>
+                            <form method="get" action="/ExternalPasswordChange/TestToken">
+                                <div class="input-group">
+                                    <input type="text" name="token" class="form-control" placeholder="Pegue aquí el token a probar" required>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-search"></i> Probar Token
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <a href="/ExternalPasswordChange/GenerateTestToken" class="btn btn-success">
+                                <i class="bi bi-plus-circle"></i> Generar Token de Prueba
+                            </a>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(ViewBag.Error))
+                    {
+                        <div class="alert alert-danger mt-3">
+                            <i class="bi bi-x-circle"></i>
+                            <strong>Error:</strong> @ViewBag.Error
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToken() {
+    const tokenField = document.querySelector('input[readonly]');
+    tokenField.select();
+    tokenField.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(tokenField.value);
+    
+    const button = event.target.closest('button');
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="bi bi-check"></i> ¡Copiado!';
+    button.classList.add('btn-success');
+    button.classList.remove('btn-outline-secondary');
+    
+    setTimeout(() => {
+        button.innerHTML = originalText;
+        button.classList.remove('btn-success');
+        button.classList.add('btn-outline-secondary');
+    }, 2000);
+}
+</script>

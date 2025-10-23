@@ -1,0 +1,41 @@
+@{
+    ViewBag.Title = "Debug Token";
+    Layout = "~/Views/Shared/_LayoutPublic.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4><i class="bi bi-bug"></i> Debug de Token</h4>
+                </div>
+                <div class="card-body">
+                    <h5>Información del Token:</h5>
+                    <div class="alert alert-info">
+                        <strong>Token recibido:</strong><br>
+                        <code>@ViewBag.TokenReceived</code>
+                    </div>
+                    
+                    <div class="alert alert-secondary">
+                        <strong>Estado del Token:</strong><br>
+                        @ViewBag.TokenInfo
+                    </div>
+                    
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong><br>
+                            @ViewBag.Error
+                        </div>
+                    }
+                    
+                    <hr>
+                    <a href="@Url.Action("ChangePassword", new { token = ViewBag.TokenReceived })" class="btn btn-primary">
+                        <i class="bi bi-arrow-right"></i> Ir a Cambio de Contraseña
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

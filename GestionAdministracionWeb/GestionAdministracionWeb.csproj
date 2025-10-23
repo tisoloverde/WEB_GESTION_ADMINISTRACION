@@ -278,6 +278,8 @@
     <Compile Include="Controllers\AreaController.cs" />
     <Compile Include="Controllers\BaseController.cs" />
     <Compile Include="Controllers\CentroCostoController.cs" />
+    <Compile Include="Controllers\ExternalApiController.cs" />
+    <Compile Include="Controllers\ExternalPasswordChangeController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\PerfilController.cs" />
     <Compile Include="Controllers\SistemaController.cs" />
@@ -290,6 +292,7 @@
     <Compile Include="Models\Account_Sistema_Perfil.cs" />
     <Compile Include="Models\Account_Usuario_Centro_Costo.cs" />
     <Compile Include="Models\Account_Usuario_Perfil.cs" />
+    <Compile Include="Models\ExternalPasswordChange.cs" />
     <Compile Include="Models\Gen_Area.cs" />
     <Compile Include="Models\Account_Estatus_Login.cs" />
     <Compile Include="Models\Account_Login.cs" />
@@ -306,6 +309,8 @@
     <Compile Include="Models\Resultado.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Startup.cs" />
+    <Compile Include="Utility\ExternalPasswordChangeService.cs" />
+    <Compile Include="Utility\Mail.cs" />
     <Compile Include="Utility\Resource.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -343,6 +348,7 @@
     <Content Include="js\calendario.js" />
     <Content Include="js\jquery-3.5.1.slim.min.js" />
     <Content Include="js\jquery-3.6.0.js" />
+    <Content Include="js\password-validation.js" />
     <Content Include="js\popper.min.js" />
     <Content Include="js\reserva.js" />
     <Content Include="js\select2.min.js" />
@@ -493,6 +499,11 @@
     <Content Include="Scripts\README.md" />
     <Content Include="Views\CentroCosto\Index.cshtml" />
     <Content Include="Views\CentroCosto\CentrosCostoUsuario.cshtml" />
+    <Content Include="Views\ExternalPasswordChange\ChangePassword.cshtml" />
+    <Content Include="Views\ExternalPasswordChange\Error.cshtml" />
+    <Content Include="Views\ExternalPasswordChange\Success.cshtml" />
+    <Content Include="Views\Shared\_LayoutPublic.cshtml" />
+    <Content Include="Views\Usuario\EstadoApiExterna.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

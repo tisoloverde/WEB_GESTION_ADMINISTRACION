@@ -1,0 +1,95 @@
+@{
+    ViewBag.Title = "Contraseña Cambiada Exitosamente";
+    Layout = "~/Views/Shared/_LayoutPublic.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-check-circle-fill"></i> ¡Contraseña Cambiada!
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+                    </div>
+                    
+                    <h5 class="text-success mb-3">¡Contraseña actualizada exitosamente!</h5>
+                    
+                    <p class="mb-3">
+                        Su contraseña ha sido cambiada correctamente para la cuenta: 
+                        <strong>@ViewBag.UserEmail</strong>
+                    </p>
+
+                    @if (!string.IsNullOrEmpty(ViewBag.OriginSystem))
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Ahora puede usar su nueva contraseña para acceder a los <strong>sistemas de SOLOVERDE S.A.</strong> a los cuales se le ha otorgado acceso.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Ahora puede usar su nueva contraseña para acceder a los <strong>sistemas de SOLOVERDE S.A.</strong> a los cuales se le ha otorgado acceso.
+                        </div>
+                    }
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Importante:</strong> Por seguridad, se ha enviado un correo de confirmación a su dirección de email.
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="button" class="btn btn-success btn-lg" onclick="cerrarVentana();">
+                            <i class="bi bi-x-circle"></i> Cerrar
+                        </button>
+                    </div>
+
+                    <hr class="mt-4">
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="bi bi-shield-check"></i>
+                            Sus datos están protegidos y seguros.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function cerrarVentana() {
+        // Intentar cerrar la ventana/pestaña
+        if (window.opener) {
+            // Si fue abierta desde otra ventana, cerrarla
+            window.close();
+        } else {
+            // Si es la ventana principal, intentar cerrar o redirigir al inicio
+            if (confirm('¿Desea cerrar esta ventana?')) {
+                // Intentar cerrar la ventana
+                window.close();
+                
+                // Si no se puede cerrar (por restricciones del navegador), 
+                // mostrar mensaje al usuario
+                setTimeout(function() {
+                    alert('Por favor, cierre manualmente esta pestaña/ventana.');
+                }, 100);
+            }
+        }
+    }
+    
+    $(document).ready(function () {
+        // Opcional: Auto-cerrar después de unos segundos si es una ventana popup
+        if (window.opener) {
+            setTimeout(function() {
+                window.close();
+            }, 5000);
+        }
+    });
+</script>
